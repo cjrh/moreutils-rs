@@ -476,14 +476,14 @@ fn resolve_yearless(
     minute: u32,
     second: u32,
 ) -> Option<NaiveDateTime> {
-    let now = Local::now().naive_local();
-    let year = Local::now().year();
-    let this_year = NaiveDate::from_ymd_opt(year, month, day)?.and_hms_opt(hour, minute, second)?;
-    if this_year > now {
-        NaiveDate::from_ymd_opt(year - 1, month, day)?.and_hms_opt(hour, minute, second)
+    // Match Date::Parse: only months after the current month roll back a year.
+    let now = Local::now();
+    let year = if month > now.month() {
+        now.year() - 1
     } else {
-        Some(this_year)
-    }
+        now.year()
+    };
+    NaiveDate::from_ymd_opt(year, month, day)?.and_hms_opt(hour, minute, second)
 }
 
 fn local_timestamp(naive: NaiveDateTime) -> Option<i64> {
